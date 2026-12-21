@@ -17,3 +17,40 @@
   min-height: 0;
   aspect-ratio: 1 / 1;
 }
+
+/* Friends panel */
+.friends-panel{grid-column:1/-1}
+.add-friend-form{display:flex;gap:9px;margin:0 0 8px}
+.add-friend-form input{flex:1;min-width:0;padding:12px 14px;border:1px solid #e0e3e6;border-radius:8px;background:#fbfbfa;color:var(--ink);outline:none;font:inherit;font-size:13px}
+.add-friend-form input:focus{border-color:#c69b55}
+.add-friend-form .btn{white-space:nowrap}
+.friend-feedback{min-height:18px;font-size:11px;margin:3px 0 10px}
+.friends-subheading{display:flex;align-items:center;gap:8px;margin:17px 0 7px;font-size:11px;font-weight:800;color:#596578}
+.friends-subheading span{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#f1f2f0;color:#7c8795;font-size:10px}
+.friend-list{display:flex;flex-direction:column;gap:7px}
+.friend-row{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid #f0f1f0;min-width:0}
+.friend-avatar{flex:0 0 35px;width:35px;height:35px;border-radius:10px;background:#f4eee3;color:#a77b35;display:grid;place-items:center;font-size:22px}
+.friend-details{flex:1;min-width:0}
+.friend-details b,.friend-details small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.friend-details b{font-size:12px;color:var(--ink)}
+.friend-details small{font-size:10px;color:#929ba7;margin-top:3px}
+.friend-presence{display:flex;align-items:center;gap:6px;font-size:10px;min-width:57px}
+.friend-presence i{width:7px;height:7px;border-radius:50%;display:inline-block;background:#a6adb6}
+.friend-presence.is-online{color:#4b805b}
+.friend-presence.is-online i{background:#56a477}
+.friend-presence.is-offline{color:#929ba7}
+.friend-actions{display:flex;gap:6px}
+.friend-actions .btn,.invite-friend-btn{padding:8px 10px;font-size:10px;white-space:nowrap}
+.invite-friend-btn:disabled,.friend-actions .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.outgoing-requests{margin-top:10px;color:#929ba7;font-size:10px}
+@media(max-width:800px){
+  .friends-panel{grid-column:auto}
+  .add-friend-form{flex-wrap:wrap}
+  .add-friend-form input{flex-basis:100%}
+  .add-friend-form .btn{width:100%}
+  .friend-row{flex-wrap:wrap}
+  .friend-presence{margin-left:auto}
+  .friend-actions{width:100%}
+  .friend-actions .btn{flex:1}
+  .invite-friend-btn{margin-left:auto}
+}
