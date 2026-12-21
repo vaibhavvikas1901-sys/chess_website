@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a2b">
+  <title>Checkmate — Play Chess Online</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.13.4/chess.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" id="brandHome"><span class="brand-mark">♞</span><span>check<span class="brand-accent">mate</span></span></a>
+    <nav><a href="#play" id="navPlay">Play</a><a href="#leaderboard" id="navRanks">Leaderboard</a></nav>
+    <div class="top-actions"><span id="connection" class="connection"><i></i> Connecting</span><button id="headerAuth" class="btn btn-outline">Log in</button></div>
+  </header>
+
+  <main>
+    <section id="authView" class="auth-view">
+      <div class="auth-copy">
+        <div class="eyebrow">YOUR NEXT MOVE STARTS HERE</div>
+        <h1>Think sharp.<br><em>Play bold.</em></h1>
+        <p>Challenge friends, find opponents around the world, and build your rating one move at a time.</p>
+        <div class="hero-stats"><div><b>♟</b><span>Live multiplayer</span></div><div><b>↗</b><span>Rated games</span></div><div><b>⌁</b><span>Every device</span></div></div>
+      </div>
+      <div class="auth-card">
+        <div class="auth-tabs"><button class="active" data-auth="login">Log in</button><button data-auth="register">Create account</button></div>
+        <h2 id="authTitle">Welcome back</h2><p class="muted" id="authSubtitle">Log in to continue your game.</p>
+        <form id="authForm">
+          <label>Username or email<input id="identity" autocomplete="username" placeholder="Your username or email" required></label>
+          <label id="emailLabel" class="hidden">Email<input id="email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+          <label id="usernameLabel" class="hidden">Username<input id="username" autocomplete="username" placeholder="3–20 characters"></label>
+          <label>Password<input id="password" type="password" autocomplete="current-password" placeholder="At least 8 characters" required minlength="8"></label>
+          <button class="btn btn-primary full" type="submit" id="authSubmit">Log in <span>→</span></button>
+        </form>
+        <p class="form-message" id="authMessage" aria-live="polite"></p>
+        <p class="fine-print">By continuing, you agree to play fair and respect your opponents.</p>
+      </div>
+    </section>
+
+    <section id="appView" class="app-view hidden">
+      <div class="welcome-row"><div><div class="eyebrow">PLAYER DASHBOARD</div><h1>Good to see you, <span id="welcomeName">Player</span>.</h1><p class="muted">Ready for your next game?</p></div><div class="rating-card"><span>YOUR RATING</span><strong id="ratingValue">1000</strong><small>♟ Rapid</small></div></div>
+      <div class="dashboard-grid">
+        <section class="panel play-panel" id="play">
+          <div class="panel-heading"><div><div class="eyebrow">JUMP INTO A GAME</div><h2>Make your move.</h2></div><span class="live-pill"><i></i> Live</span></div>
+          <button id="findMatch" class="btn btn-primary match-btn"><span class="match-icon">⚔</span><span><b>Play a rated game</b><small>Find an opponent near your rating</small></span><span class="arrow">→</span></button>
+          <div id="queueStatus" class="queue-status hidden"><span class="spinner"></span><span>Searching for an opponent…</span><button id="cancelMatch" class="text-btn">Cancel</button></div>
+          <div class="or-divider"><span>OR PLAY WITH A FRIEND</span></div>
+          <div class="room-actions"><button id="createRoom" class="btn btn-light">＋ Create a room</button><div class="join-wrap"><input id="roomCode" maxlength="6" placeholder="ROOM CODE"><button id="joinRoom" class="btn btn-dark">Join →</button></div></div>
+          <p class="muted tiny">Create a private room and share its six-character code.</p>
+        </section>
+        <section class="panel profile-panel">
+          <div class="panel-heading"><div><div class="eyebrow">YOUR PROFILE</div><h2 id="profileName">Player</h2></div><div class="avatar">♞</div></div>
+          <div class="profile-rating"><strong id="profileRating">1000</strong><span>Current ELO</span></div>
+          <div class="profile-note"><span class="status-dot"></span> Account connected to Checkmate server</div>
+          <button class="btn btn-outline full" id="refreshProfile">Refresh profile ↻</button>
+          <button class="text-btn logout" id="logout">Log out</button>
+        </section>
+        <section class="panel history-panel">
+          <div class="panel-heading"><div><div class="eyebrow">RECENT GAMES</div><h2>Match history</h2></div><span class="muted tiny">Latest 50</span></div>
+          <div id="historyList" class="history-list"><div class="empty-state">Your completed games will appear here.</div></div>
+        </section>
+        <section class="panel tips-panel" id="leaderboard">
+          <div class="eyebrow">THE CHECKMATE WAY</div><h2>Every game is<br><em>a new lesson.</em></h2>
+          <p class="muted">Play thoughtfully, learn from every position, and keep climbing.</p>
+          <div class="tip-line"><span>01</span> Respect the clock</div><div class="tip-line"><span>02</span> Think before you move</div><div class="tip-line"><span>03</span> Enjoy the game</div>
+          <p class="tiny muted leaderboard-note">Leaderboard view can be added once a leaderboard endpoint is available on the server.</p>
+        </section>
+      </div>
+    </section>
+
+    <section id="gameView" class="game-view hidden">
+      <div class="game-top"><button id="backDashboard" class="text-btn">← Dashboard</button><div class="room-label">ROOM <b id="gameRoomCode">------</b><button id="copyRoom" title="Copy room code">▢</button></div><span class="live-pill"><i></i> Live game</span></div>
+      <div class="game-layout">
+        <section class="board-column">
+          <div class="player-strip"><div class="player-avatar">♟</div><div><b id="opponentName">Waiting for opponent</b><small id="opponentRating">Opponent</small></div><span id="opponentStatus" class="player-status">Waiting</span></div>
+          <div id="chessboard" class="chessboard" aria-label="Chess board"></div>
+          <div class="player-strip self-strip"><div class="player-avatar self-avatar">♙</div><div><b id="myName">You</b><small id="myColor">White</small></div><span class="player-status">You</span></div>
+        </section>
+        <aside class="game-sidebar panel">
+          <div class="sidebar-title"><div class="eyebrow">GAME CONTROL</div><h2 id="gameStatus">Waiting for opponent</h2></div>
+          <div class="game-buttons"><button id="offerDraw" class="btn btn-light">Offer draw</button><button id="resign" class="btn btn-danger">Resign</button></div>
+          <div id="drawActions" class="draw-actions hidden"><span>Opponent offers a draw</span><button id="acceptDraw" class="btn btn-primary">Accept</button><button id="declineDraw" class="btn btn-light">Decline</button></div>
+          <div class="moves-heading"><b>Move history</b><span id="moveCount">0 moves</span></div>
+          <div id="moveHistory" class="move-history"><span class="muted">Moves will appear here.</span></div>
+          <div id="gameMessage" class="game-message" aria-live="polite"></div>
+          <button id="leaveRoom" class="btn btn-outline full">Leave game</button>
+        </aside>
+      </div>
+      <p class="board-hint">Select a piece, then select its destination. Legal moves are checked again by the server.</p>
+    </section>
+  </main>
+  <footer><span>♞ CHECKMATE</span><span>Made for players who love the game.</span></footer>
+  <div id="toast" class="toast" role="status"></div>
+  <div id="promotionModal" class="modal hidden"><div class="modal-card"><h3>Choose promotion</h3><p class="muted">Select the piece for your pawn.</p><div class="promotion-options"><button data-piece="q">♕<small>Queen</small></button><button data-piece="r">♖<small>Rook</small></button><button data-piece="b">♗<small>Bishop</small></button><button data-piece="n">♘<small>Knight</small></button></div></div></div>
+  <script src="app.js"></script>
+</body>
+</html>
